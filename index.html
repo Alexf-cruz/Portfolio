@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex F. Cruz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white: #fff;
+      --off:   #f5f4f2;
+      --rule:  #e2dfdb;
+      --text:  #181715;
+      --mid:   #8c8780;
+      --light: #bbb6ae;
+      --serif: 'EB Garamond', Georgia, serif;
+      --mono:  'DM Mono', monospace;
+      --nav-size: .78rem;
+    }
+
+    html { font-size: 13px; }
+
+    body {
+      background: var(--white);
+      color: var(--text);
+      font-family: var(--mono);
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ── Cursor ── */
+    #cur {
+      position: fixed; width: 6px; height: 6px;
+      background: var(--text); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+    }
+
+    /* ══════════════════════════════
+       NAV — name on left, links right
+       Same font size throughout
+    ══════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 16px 24px 14px;
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* Name — only instance on the whole site */
+    .nav-name {
+      font-family: var(--mono);
+      font-size: var(--nav-size);
+      font-weight: 300;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      cursor: none;
+    }
+
+    .nav-links {
+      display: flex; gap: 24px; list-style: none; align-items: baseline;
+    }
+    .nav-links a, #toggle-view {
+      font-family: var(--mono);
+      font-size: var(--nav-size);
+      font-weight: 300;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      cursor: none;
+      background: none; border: none; padding: 0;
+      transition: color .18s;
+    }
+    .nav-links a:hover,
+    .nav-links a.on,
+    #toggle-view:hover { color: var(--text); }
+
+    #toggle-view { display: none; }
+    #toggle-view.show { display: inline; }
+
+    /* ══════════════════════════════
+       PAGES
+    ══════════════════════════════ */
+    .pg {
+      position: fixed; inset: 0; top: 45px;
+      overflow-y: auto; overflow-x: hidden;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .pg.on { opacity: 1; pointer-events: auto; }
+
+    /* ══════════════════════════════
+       HOME
+       Large type, bottom-anchored
+    ══════════════════════════════ */
+    #pg-home {
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 24px 24px 30px; min-height: 100%;
+    }
+
+    .home-hed {
+      font-family: var(--serif);
+      font-size: clamp(4.5rem, 10vw, 11rem);
+      font-weight: 400; line-height: .88;
+      letter-spacing: -.015em;
+      color: var(--text); margin-bottom: 20px;
+    }
+    .home-hed em { font-style: italic; color: var(--mid); }
+
+    .home-foot {
+      display: flex; justify-content: space-between; align-items: baseline;
+      border-top: 1px solid var(--rule); padding-top: 11px;
+    }
+    .home-foot span {
+      font-size: .68rem; letter-spacing: .13em;
+      text-transform: uppercase; color: var(--mid);
+    }
+    .home-foot span:last-child { color: var(--light); }
+
+    /* ══════════════════════════════
+       WORK — Suffo-style
+       2-col grid, image then credits below
+    ══════════════════════════════ */
+    #pg-work { padding: 0; }
+
+    .wgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--rule);
+    }
+
+    .wi {
+      background: var(--white);
+      padding: 18px 22px 26px;
+      cursor: none;
+    }
+
+    /* Image */
+    .wi-img {
+      width: 100%; overflow: hidden;
+      aspect-ratio: 3/2; position: relative;
+      margin-bottom: 9px;
+    }
+    .wi-fill {
+      width: 100%; height: 100%; display: block;
+      transition: transform .65s cubic-bezier(.25,.46,.45,.94);
+    }
+    .wi:hover .wi-fill { transform: scale(1.03); }
+
+    /* Muted placeholder tones */
+    .t1 { background: #d8d5ce; }
+    .t2 { background: #cdd0cb; }
+    .t3 { background: #d2cfc8; }
+    .t4 { background: #cacdd0; }
+    .t5 { background: #d0cdc7; }
+    .t6 { background: #cccacf; }
+    .t7 { background: #d4d1cc; }
+
+    .wi-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(150deg, rgba(255,255,255,.13) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Placeholder icon */
+    .wi-icon {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      opacity: .15; color: #5a5550;
+    }
+    .wi-icon svg { width: 20px; height: 20px; }
+
+    /* Title + credits below — Suffo style */
+    .wi-title {
+      font-family: var(--serif);
+      font-size: .95rem; font-weight: 400;
+      color: var(--text); line-height: 1.3; margin-bottom: 4px;
+    }
+    .wi-credits {
+      font-size: .65rem; letter-spacing: .05em; line-height: 1.75;
+      color: var(--mid);
+    }
+    .wi-credits span { display: block; }
+
+    /* Text mode — hide images */
+    body.text-mode .wi-img { display: none; }
+    body.text-mode .wi { padding: 12px 22px; }
+    body.text-mode .wi-title { font-size: 1rem; }
+
+    /* ══════════════════════════════
+       ABOUT
+    ══════════════════════════════ */
+    #pg-about { padding: 28px 24px 60px; }
+
+    .about-wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 52px; max-width: 960px;
+    }
+
+    .about-photo {
+      width: 100%; aspect-ratio: 3/4;
+      background: #d8d5ce; position: relative; overflow: hidden;
+    }
+    .about-photo::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(150deg, rgba(255,255,255,.12) 0%, transparent 55%);
+    }
+    .about-photo-cap {
+      margin-top: 7px;
+      font-size: .65rem; letter-spacing: .11em;
+      text-transform: uppercase; color: var(--light);
+    }
+
+    .about-hed {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 2.8vw, 2.6rem);
+      font-weight: 400; line-height: 1.2;
+      color: var(--text); margin-bottom: 18px;
+    }
+    .about-hed em { font-style: italic; color: var(--mid); }
+
+    .about-rule { width: 26px; height: 1px; background: var(--rule); margin-bottom: 18px; }
+
+    .about-p {
+      font-family: var(--serif);
+      font-size: 1rem; line-height: 1.85;
+      color: #4e4a45; margin-bottom: 11px;
+    }
+
+    .about-cols {
+      display: flex; margin-top: 28px; margin-bottom: 28px;
+      border: 1px solid var(--rule);
+    }
+    .about-col {
+      flex: 1; padding: 12px 14px;
+      border-right: 1px solid var(--rule);
+    }
+    .about-col:last-child { border-right: none; }
+    .about-col-n {
+      font-family: var(--serif); font-size: 1.5rem; font-weight: 400;
+      color: var(--text); line-height: 1; margin-bottom: 4px;
+    }
+    .about-col-l {
+      font-size: .63rem; letter-spacing: .11em;
+      text-transform: uppercase; color: var(--mid);
+    }
+
+    .about-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 22px; }
+    .atag {
+      font-size: .63rem; letter-spacing: .09em; text-transform: uppercase;
+      color: var(--mid); border: 1px solid var(--rule); padding: 3px 8px;
+    }
+
+    /* ══════════════════════════════
+       CONTACT
+    ══════════════════════════════ */
+    #pg-contact {
+      padding: 28px 24px 60px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 100%;
+    }
+
+    .contact-hed {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 7vw, 8rem);
+      font-weight: 400; line-height: .9;
+      color: var(--text); margin-bottom: 36px;
+      max-width: 640px;
+    }
+    .contact-hed em { font-style: italic; color: var(--mid); }
+
+    .contact-list { max-width: 460px; }
+    .clink {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 12px 0; border-top: 1px solid var(--rule);
+      text-decoration: none; color: inherit; cursor: none;
+      transition: opacity .18s;
+    }
+    .clink:last-child { border-bottom: 1px solid var(--rule); }
+    .clink:hover { opacity: .4; }
+    .clink-label {
+      font-size: .65rem; letter-spacing: .13em;
+      text-transform: uppercase; color: var(--mid);
+    }
+    .clink-val {
+      font-family: var(--serif); font-size: .95rem; color: var(--text);
+    }
+    .clink-arr { font-size: .8rem; color: var(--light); }
+
+    .contact-foot {
+      margin-top: 48px; padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      display: flex; justify-content: space-between;
+    }
+    .cf { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: var(--light); }
+
+    /* ══════════════════════════════
+       FADE IN
+    ══════════════════════════════ */
+    @keyframes fi {
+      from { opacity: 0; transform: translateY(7px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .pg.on > * { animation: fi .38s ease both; }
+    .pg.on > *:nth-child(2) { animation-delay: .05s; }
+
+    /* ══════════════════════════════
+       MOBILE
+    ══════════════════════════════ */
+    @media (max-width: 620px) {
+      .wgrid { grid-template-columns: 1fr; }
+      .about-wrap { grid-template-columns: 1fr; gap: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cur"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a class="nav-name" href="#" data-page="home">Alex F. Cruz</a>
+  <ul class="nav-links">
+    <li><a href="#" data-page="work">Work</a></li>
+    <li><a href="#" data-page="about">About</a></li>
+    <li><a href="#" data-page="contact">Contact</a></li>
+
+  </ul>
+</nav>
+
+<!-- ═══ HOME ═══ -->
+<div class="pg" id="pg-home"></div>
+
+<!-- ═══ WORK ═══ -->
+<div class="pg on" id="pg-work">
+  <div class="wgrid">
+
+    <div class="wi" data-cat="cinema">
+      <div class="wi-img">
+        <div class="wi-fill t1">
+          <div class="wi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16"/></svg></div>
+        </div>
+      </div>
+      <div class="wi-title">Golden Hour</div>
+      <div class="wi-credits">
+        <span>Cinematography &nbsp;·&nbsp; Short Film</span>
+        <span>Camera: BMPCC 6K &nbsp;·&nbsp; 2024</span>
+      </div>
+    </div>
+
+    <div class="wi" data-cat="photo">
+      <div class="wi-img">
+        <div class="wi-fill t2">
+          <div class="wi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+        </div>
+      </div>
+      <div class="wi-title">Portraits — Series I</div>
+      <div class="wi-credits">
+        <span>Photography &nbsp;·&nbsp; 35mm</span>
+        <span>Los Angeles</span>
+      </div>
+    </div>
+
+    <div class="wi" data-cat="narrative">
+      <div class="wi-img">
+        <div class="wi-fill t3">
+          <div class="wi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="2" y="3" width="20" height="14" rx="1"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        </div>
+      </div>
+      <div class="wi-title">Quiet Hours</div>
+      <div class="wi-credits">
+        <span>Narrative Short</span>
+        <span>Camera: BMPCC &nbsp;·&nbsp; 2023</span>
+      </div>
+    </div>
+
+    <div class="wi" data-cat="photo">
+      <div class="wi-img">
+        <div class="wi-fill t4">
+          <div class="wi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+        </div>
+      </div>
+      <div class="wi-title">Urban Still Life</div>
+      <div class="wi-credits">
+        <span>Photography &nbsp;·&nbsp; Digital</span>
+        <span>Los Angeles, 2024</span>
+      </div>
+    </div>
+
+    <div class="wi" data-cat="cinema">
+      <div class="wi-img">
+        <div class="wi-fill t5">
+          <div class="wi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16"/></svg></div>
+        </div>
+      </div>
+      <div class="wi-title">Music Video</div>
+      <div class="wi-credits">
+        <span>Cinematography</span>
+        <span>Camera: BMPCC &nbsp;·&nbsp; 2024</span>
+      </div>
+    </div>
+
+    <div class="wi" data-cat="photo">
+      <div class="wi-img">
+        <div class="wi-fill t6">
+          <div class="wi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+        </div>
+      </div>
+      <div class="wi-title">Light Studies</div>
+      <div class="wi-credits">
+        <span>Photography &nbsp;·&nbsp; 35mm</span>
+        <span>2023</span>
+      </div>
+    </div>
+
+    <div class="wi" data-cat="narrative">
+      <div class="wi-img">
+        <div class="wi-fill t7">
+          <div class="wi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="2" y="3" width="20" height="14" rx="1"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        </div>
+      </div>
+      <div class="wi-title">Daybreak</div>
+      <div class="wi-credits">
+        <span>Narrative Short</span>
+        <span>Camera: BMPCC 6K &nbsp;·&nbsp; 2024</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<div class="pg" id="pg-about">
+  <div class="about-wrap">
+
+    <div>
+      <div class="about-photo">
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:.12;color:#5a5550;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="44" height="44"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+      </div>
+      <p class="about-photo-cap">Los Angeles, CA</p>
+    </div>
+
+    <div>
+      <h1 class="about-hed">A lens trained on<br />the <em>weight</em> of light.</h1>
+      <div class="about-rule"></div>
+      <p class="about-p">Director of photography and photographer based in Los Angeles, working across narrative film, documentary, and still image.</p>
+      <p class="about-p">His practice is built around light as material — the way it falls, resists, and disappears. Self-taught and uncompromising, with a tactile sensibility across every project.</p>
+      <p class="about-p">Available for narrative projects, music videos, and editorial photography.</p>
+
+      <div class="about-cols">
+        <div class="about-col">
+          <div class="about-col-n">BMPCC</div>
+          <div class="about-col-l">Primary Camera</div>
+        </div>
+        <div class="about-col">
+          <div class="about-col-n">LA</div>
+          <div class="about-col-l">Based</div>
+        </div>
+        <div class="about-col">
+          <div class="about-col-n">DP</div>
+          <div class="about-col-l">+ Photography</div>
+        </div>
+      </div>
+
+      <div class="about-tags">
+        <span class="atag">BMPCC 6K</span>
+        <span class="atag">BRAW</span>
+        <span class="atag">DaVinci Resolve</span>
+        <span class="atag">35mm Film</span>
+        <span class="atag">CST Pipeline</span>
+        <span class="atag">DWG / Rec.709</span>
+        <span class="atag">Natural Light</span>
+        <span class="atag">Practical Fixtures</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ CONTACT ═══ -->
+<div class="pg" id="pg-contact">
+  <div>
+    <h1 class="contact-hed">Let's make<br /><em>something</em><br />real.</h1>
+    <div class="contact-list">
+      <a href="mailto:hello@alexfcruz.com" class="clink">
+        <span class="clink-label">Email</span>
+        <span class="clink-val">hello@alexfcruz.com</span>
+        <span class="clink-arr">↗</span>
+      </a>
+      <a href="https://instagram.com" target="_blank" class="clink">
+        <span class="clink-label">Instagram</span>
+        <span class="clink-val">@alexfcruz</span>
+        <span class="clink-arr">↗</span>
+      </a>
+      <a href="https://vimeo.com" target="_blank" class="clink">
+        <span class="clink-label">Vimeo</span>
+        <span class="clink-val">vimeo.com/alexfcruz</span>
+        <span class="clink-arr">↗</span>
+      </a>
+    </div>
+  </div>
+  <div class="contact-foot">
+    <span class="cf">Los Angeles &nbsp;·&nbsp; Available worldwide</span>
+    <span class="cf">&copy; 2025</span>
+  </div>
+</div>
+
+<script>
+  // Cursor
+  const cur = document.getElementById('cur');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+  });
+
+  // Routing
+  let active = 'work';
+    document.getElementById('toggle-view').classList.add('show');
+    document.querySelectorAll('[data-page]').forEach(a =>
+      a.classList.toggle('on', a.dataset.page === 'work')
+    );
+  function go(id) {
+    if (id === active) return;
+    document.getElementById('pg-' + active).classList.remove('on');
+    document.getElementById('pg-' + id).classList.add('on');
+    document.getElementById('pg-' + id).scrollTop = 0;
+    active = id;
+    document.querySelectorAll('[data-page]').forEach(a =>
+      a.classList.toggle('on', a.dataset.page === id)
+    );
+    // show/hide Text/Image toggle only on Work page
+    document.getElementById('toggle-view').classList.toggle('show', id === 'work');
+  }
+  document.querySelectorAll('[data-page]').forEach(a =>
+    a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.page); })
+  );
+
+  // Text / Image toggle
+  let textMode = false;
+  document.getElementById('toggle-view').addEventListener('click', () => {
+    textMode = !textMode;
+    document.body.classList.toggle('text-mode', textMode);
+  });
+</script>
+</body>
+</html>
